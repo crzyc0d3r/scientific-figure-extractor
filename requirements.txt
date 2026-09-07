@@ -1,0 +1,7 @@
+crewai>=1.15,<2
+mistralai>=1.5
+streamlit>=1.35
+pydantic>=2.6
+pillow>=10
+python-dotenv>=1.0
+pytest>=8
