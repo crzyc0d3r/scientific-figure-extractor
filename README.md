@@ -1,14 +1,8 @@
-# Scientific Figure Extractor
+# Scientific figure extraction
 
-Turn the figures in a scientific PDF into structured data. One
-[Mistral OCR](https://docs.mistral.ai/capabilities/document_ai/) request reads the
-document and returns, alongside the page text, a JSON list of every figure (title,
-caption, chart type, axes, conditions, data summary). A
-[CrewAI Flow](https://docs.crewai.com/en/concepts/flows) then hands the matched figure
-images, five at a time, to a multimodal analyst agent (Mistral Small) that reads the
-charts and returns the main finding, the variables compared, the quantitative
-observations, an interpretation and tags. A small [Streamlit](https://streamlit.io/) app
-shows the results next to each figure's thumbnail.
+Extract figures from scientific PDFs and review their findings next to the original images. [Mistral OCR](https://docs.mistral.ai/capabilities/document_ai/) returns the page text and figure metadata. A [CrewAI Flow](https://docs.crewai.com/en/concepts/flows) sends batches of five matched images to Mistral Small for analysis. The [Streamlit](https://streamlit.io/) app displays each thumbnail with the variables, observations, interpretation and tags.
+
+[Run the project](#run) · [Code map](#code-map)
 
 Reference implementation this project reworks:
 [patchy631/ai-engineering-hub / biotech-agentic-analyst](https://github.com/patchy631/ai-engineering-hub/tree/main/biotech-agentic-analyst).
@@ -84,23 +78,7 @@ i.e. a CrewAI crew whose task carries the images as data URIs; or `demo.fake_ana
 offline). `validate_outputs` sorts analyses into accepted/rejected; `collect_results`
 returns the summary shown in the terminal or the UI.
 
-```mermaid
-flowchart TD
-    PDF[PDF] -->|files.upload + ocr.process<br/>document_annotation_format| OCR[Mistral OCR]
-    FIX[fixtures/sample_ocr.json] -.--demo.-> DOC
-    OCR --> DOC[OcrDocument<br/>pages, images b64, confidence,<br/>figure records]
-    DOC --> M[matching: caption words -> page<br/>per-page image cursor / reported page]
-    DOC --> C[confidence: avg page score,<br/>flag pages below threshold]
-    M --> F1[Flow: validate document has figures]
-    F1 --> F2[dedupe figures on the same image]
-    F2 --> F3[batches of 5, retries]
-    F3 -->|images as data URIs| A[multimodal analyst agent<br/>mistral-small]
-    A --> F4[validate outputs:<br/>quantitative? legible? consistent?]
-    F4 -->|accepted| S[summary: chart_type, main_finding,<br/>variables, observations, interpretation, tags]
-    F4 -->|rejected, hidden| R[(state.rejected)]
-    C --> S
-    S --> UI[run.py report / Streamlit cards]
-```
+![Scientific figure extraction · Architecture and data flow](docs/architecture.svg)
 
 ## The extraction schema
 
